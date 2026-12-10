@@ -1,31 +1,33 @@
 #!/usr/bin/env python3
 """BTC Tomorrow: The Sharpest One-Line Call.
 
-Outputs a single sentence (at most 160 characters): an exact BTC/USD
-closing price for tomorrow (Friday 11 December 2026) and the one macro
-catalyst behind it.
-
-Built on live market data fetched 2026-12-10 08:23 WIB (CoinGecko):
-BTC $49,645, +4.80% in 24h, 24h range $46,850-$50,990, 7d -16.14%.
-Catalyst: US November CPI, due Thu 10 Dec 2026 08:30 ET (BLS schedule),
-consensus -0.1% m/m headline. A soft print undercuts the Fed's two-hike
-2027 path signalled at the 9 Dec FOMC hike, so risk rips into Friday's
-close. The call is fixed at build time: no network, no secrets, fully
-deterministic.
+Writes one single-sentence BTC/USD close call for tomorrow to
+/output/entry.txt. Python 3.13, standard library only, no network.
 """
 
 import os
 
-CALL = (
-    "BTC closes $51,850 tomorrow as a soft November CPI print "
-    "(-0.1% m/m) kills the Fed's two-hike 2027 path and risk rips."
-)
+PRICE = "$51,850"
+CATALYST = "a soft November CPI print (-0.1% m/m) kills the Fed's two-hike 2027 path and risk rips"
+
+MAX_CHARS = 160
+
+OUTPUT_DIR = "/output"
+OUTPUT_PATH = os.path.join(OUTPUT_DIR, "entry.txt")
+
+
+def build_call() -> str:
+    """Assemble the one-line call from its named parts."""
+    return "BTC closes " + PRICE + " tomorrow as " + CATALYST + "."
 
 
 def main() -> None:
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(CALL)
+    call = build_call()
+    if not call.strip() or len(call) > MAX_CHARS:
+        raise ValueError("call must be 1-160 non-blank characters")
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
+        f.write(call)
 
 
 if __name__ == "__main__":
